@@ -1,0 +1,22 @@
+[tools]
+rust = { version = "1.94.0", targets = "aarch64-apple-ios-sim,aarch64-linux-android" }
+java = "21"
+gradle = "8.12"
+"github:tuist/once" = "latest"
+
+[env]
+ANDROID_HOME = "{{env.HOME}}/Library/Android/sdk"
+ANDROID_SDK_ROOT = "{{env.HOME}}/Library/Android/sdk"
+ANDROID_NDK_HOME = "{{env.HOME}}/Library/Android/sdk/ndk/27.2.12479018"
+_.path = [
+  "{{env.HOME}}/Library/Android/sdk/platform-tools",
+  "{{env.HOME}}/Library/Android/sdk/emulator",
+]
+
+[tasks.setup-android]
+description = "Provision the Android SDK packages the build needs"
+run = '''
+sdkmanager --sdk_root="$ANDROID_HOME" \
+  "platform-tools" "platforms;android-35" "build-tools;35.0.0" \
+  "emulator" "ndk;27.2.12479018" "system-images;android-35;google_apis;arm64-v8a"
+'''

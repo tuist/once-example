@@ -1,0 +1,51 @@
+# Once example: one Rust core, two apps
+
+A shared library written in Rust, linked into an iOS app (Swift) and an
+Android app (Kotlin). Every build step is an ordinary shell script with a
+few `# once` annotations, so the whole graph is cacheable and remotely
+executable through [Once](https://github.com/tuist/once) without rewriting
+anything as build rules.
+
+This is the companion example for the blog post
+[Three build systems, one graph](https://tuist.dev/blog). Once is in a lab
+phase, so treat this as an exploration rather than a stable setup. It needs
+a recent Once build that resolves the script runtime from the host.
+
+## The graph
+
+```
+core/src/lib.rs ──> build-core-apple ──┐
+                                        ├──> build-apple-app ──> launch-apple
+apple/Sources ──────────────────────────┘
+
+core/src/lib.rs ──> build-core-android ──┐
+                                         ├──> build-android-app ──> launch-android
+android/app ──────────────────────────────┘
+```
+
+The two `build-*-app` scripts declare the core's built artifact as an
+`input`, so the edge from core to app is real: change the Rust and the app
+rebuilds, touch only the app and the core stays cached.
+
+## Layout
+
+- `core/` — Rust library, built as a `staticlib` for Apple and a `cdylib`
+  for Android from one source. Exposes a C function for Apple and a JNI
+  function for Android.
+- `apple/` — UIKit app that calls the Rust greeting over the C FFI.
+- `android/` — Kotlin app that calls the same greeting over JNI.
+- `scripts/` — one annotated script per node, plus `build.sh`.
+- `mise.toml` — the toolchain: Rust with the iOS and Android targets, Java,
+  Gradle, the Android SDK location, and Once itself.
+
+## Running it
+
+```sh
+mise install            # toolchain
+mise run setup-android  # Android SDK packages (NDK, emulator, system image)
+
+./scripts/build.sh      # build the whole graph through Once
+
+./scripts/launch-apple.sh    # install and launch on a booted iOS simulator
+./scripts/launch-android.sh  # install and launch on a running Android emulator
+```

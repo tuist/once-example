@@ -1,0 +1,24 @@
+#!/usr/bin/env -S once exec -- bash
+# once input "../apple/Sources/**/*"
+# once input "../apple/Info.plist"
+# once input "../core/include/core.h"
+# once input "../core/target/aarch64-apple-ios-sim/release/libcore.a"
+# once output "../apple/MyApp.app/"
+# once cwd ".."
+set -euo pipefail
+
+sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
+swiftc \
+  -sdk "$sdk" \
+  -target arm64-apple-ios17.0-simulator \
+  -import-objc-header core/include/core.h \
+  -L core/target/aarch64-apple-ios-sim/release \
+  -lcore \
+  apple/Sources/main.swift \
+  -o apple/MyApp
+
+app="apple/MyApp.app"
+rm -rf "$app"
+mkdir -p "$app"
+cp apple/MyApp "$app/MyApp"
+cp apple/Info.plist "$app/Info.plist"
