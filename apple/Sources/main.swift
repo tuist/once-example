@@ -2,7 +2,6 @@ import UIKit
 
 func rustGreeting() -> String {
     guard let ptr = core_greeting() else { return "nil" }
-    defer { core_greeting_free(ptr) }
     return String(cString: ptr)
 }
 

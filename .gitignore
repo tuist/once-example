@@ -2,7 +2,7 @@
 .once/
 
 # Rust
-core/target/
+core/build/
 
 # Apple build outputs
 apple/MyApp

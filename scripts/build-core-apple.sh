@@ -1,10 +1,12 @@
 #!/usr/bin/env -S once exec -- bash
 # once input "../core/src/**/*"
-# once input "../core/Cargo.toml"
-# once output "../core/target/aarch64-apple-ios-sim/release/libcore.a"
+# once output "../core/build/apple/libcore.a"
 # once cwd ".."
 set -euo pipefail
 
-cargo build --release \
-  --manifest-path core/Cargo.toml \
-  --target aarch64-apple-ios-sim
+mkdir -p core/build/apple
+rustc --edition 2021 --crate-type staticlib \
+  --target aarch64-apple-ios-sim \
+  -C opt-level=z \
+  core/src/lib.rs \
+  -o core/build/apple/libcore.a

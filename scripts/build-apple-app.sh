@@ -2,7 +2,7 @@
 # once input "../apple/Sources/**/*"
 # once input "../apple/Info.plist"
 # once input "../core/include/core.h"
-# once input "../core/target/aarch64-apple-ios-sim/release/libcore.a"
+# once input "../core/build/apple/libcore.a"
 # once output "../apple/MyApp.app/"
 # once cwd ".."
 set -euo pipefail
@@ -12,7 +12,7 @@ swiftc \
   -sdk "$sdk" \
   -target arm64-apple-ios17.0-simulator \
   -import-objc-header core/include/core.h \
-  -L core/target/aarch64-apple-ios-sim/release \
+  -L core/build/apple \
   -lcore \
   apple/Sources/main.swift \
   -o apple/MyApp
