@@ -8,8 +8,10 @@ anything as build rules.
 
 This is the companion example for the blog post
 [Three build systems, one graph](https://tuist.dev/blog). Once is in a lab
-phase, so treat this as an exploration rather than a stable setup. It needs
-a recent Once build that resolves the script runtime from the host.
+phase, so treat this as an exploration rather than a stable setup. The
+`mise.toml` pins Once 0.28.0, and the scripts use a `/bin/bash` shebang
+because Once resolves a bare runtime name through mise, which has no `bash`
+package.
 
 ## The graph
 
@@ -23,9 +25,11 @@ core/src/lib.rs ──> build-core-android ──┐
 android/app ──────────────────────────────┘
 ```
 
-The two `build-*-app` scripts declare the core's built artifact as an
-`input`, so the edge from core to app is real: change the Rust and the app
-rebuilds, touch only the app and the core stays cached.
+The two `build-*-app` scripts declare the matching core build with `# once
+needs`, so the edge from core to app is real: running an app build runs its
+core build first, and each script fingerprints its compiler so a toolchain
+bump invalidates the cache. Change the Rust and the app rebuilds, touch only
+the app and the core stays cached.
 
 ## Layout
 

@@ -1,8 +1,10 @@
-#!/usr/bin/env -S once exec -- bash
+#!/usr/bin/env -S once exec -- /bin/bash
+# once needs "./build-core-apple.sh"
 # once input "../apple/Sources/**/*"
 # once input "../apple/Info.plist"
 # once input "../core/include/core.h"
-# once input "../core/build/apple/libcore.a"
+# once fingerprint "swiftc --version"
+# once env "PATH"
 # once output "../apple/MyApp.app/"
 # once cwd ".."
 set -euo pipefail

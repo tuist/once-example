@@ -1,5 +1,7 @@
-#!/usr/bin/env -S once exec -- bash
+#!/usr/bin/env -S once exec -- /bin/bash
 # once input "../core/src/**/*"
+# once fingerprint "rustc --version"
+# once env "PATH"
 # once output "../core/build/apple/libcore.a"
 # once cwd ".."
 set -euo pipefail

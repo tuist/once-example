@@ -1,7 +1,9 @@
-#!/usr/bin/env -S once exec -- bash
+#!/usr/bin/env -S once exec -- /bin/bash
 # once input "../core/src/**/*"
-# once output "../android/app/src/main/jniLibs/arm64-v8a/libcore.so"
+# once fingerprint "rustc --version"
+# once env "PATH"
 # once env "ANDROID_NDK_HOME"
+# once output "../android/app/src/main/jniLibs/arm64-v8a/libcore.so"
 # once cwd ".."
 set -euo pipefail
 
