@@ -17,7 +17,7 @@ package.
 
 ```
 core/src/lib.rs ──> build-core-apple ──┐
-                                        ├──> build-apple-app ──> launch-apple
+                                        ├──> build-apple-binary ──> build-apple-app ──> launch-apple
 apple/Sources ──────────────────────────┘
 
 core/src/lib.rs ──> build-core-android ──┐
@@ -25,11 +25,14 @@ core/src/lib.rs ──> build-core-android ──┐
 android/app ──────────────────────────────┘
 ```
 
-The two `build-*-app` scripts declare the matching core build with `# once
-needs`, so the edge from core to app is real: running an app build runs its
-core build first, and each script fingerprints its compiler so a toolchain
-bump invalidates the cache. Change the Rust and the app rebuilds, touch only
-the app and the core stays cached.
+Each build declares what it needs with `# once needs`, so the edges are
+real: running a node runs its dependencies first, and each compile step
+fingerprints its compiler so a toolchain bump invalidates the cache. On
+Apple the steps are ours to split, so the Swift binary and the `.app` bundle
+are separate nodes: change `Info.plist` and only the bundle reassembles,
+change the Rust and the whole chain reruns. On Android the build is one
+Gradle node, because Gradle is a build system doing the compile and package
+internally.
 
 ## Layout
 
