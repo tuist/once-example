@@ -21,18 +21,19 @@ core/src/lib.rs ──> build-core-apple ──┐
 apple/Sources ──────────────────────────┘
 
 core/src/lib.rs ──> build-core-android ──┐
-                                         ├──> build-android-app ──> launch-android
-android/app ──────────────────────────────┘
+                                          ├──> build-android-app ──> launch-android
+android/app ──────> build-android-dex ────┘
 ```
 
 Each build declares what it needs with `# once needs`, so the edges are
 real: running a node runs its dependencies first, and each compile step
-fingerprints its compiler so a toolchain bump invalidates the cache. On
-Apple the steps are ours to split, so the Swift binary and the `.app` bundle
-are separate nodes: change `Info.plist` and only the bundle reassembles,
-change the Rust and the whole chain reruns. On Android the build is one
-Gradle node, because Gradle is a build system doing the compile and package
-internally.
+fingerprints its compiler so a toolchain bump invalidates the cache. Both
+platforms drive the underlying tools directly, no Xcode and no Gradle:
+`swiftc` and `rustc` on Apple, `kotlinc`, `d8`, `aapt2`, `zipalign`, and
+`apksigner` on Android. Because the steps are ours, they are separate nodes:
+change `Info.plist` and only the Apple bundle reassembles, change the Android
+manifest and the dex stays cached while the APK repackages, change the Rust
+and the whole chain reruns.
 
 ## Layout
 
@@ -40,10 +41,11 @@ internally.
   for Android from one source. Exposes a C function for Apple and a JNI
   function for Android.
 - `apple/` — UIKit app that calls the Rust greeting over the C FFI.
-- `android/` — Kotlin app that calls the same greeting over JNI.
+- `android/` — Kotlin app that calls the same greeting over JNI, with a
+  committed `debug.keystore` so `apksigner` can sign the APK.
 - `scripts/` — one annotated script per node, plus `build.sh`.
 - `mise.toml` — the toolchain: Rust with the iOS and Android targets, Java,
-  Gradle, the Android SDK location, and Once itself.
+  Kotlin, the Android SDK location, and Once itself.
 
 ## Running it
 
