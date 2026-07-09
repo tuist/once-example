@@ -20,20 +20,24 @@ core/src/lib.rs ──> build-core-apple ──┐
                                         ├──> build-apple-binary ──> build-apple-app ──> launch-apple
 apple/Sources ──────────────────────────┘
 
-core/src/lib.rs ──> build-core-android ──┐
-                                          ├──> build-android-app ──> launch-android
-android/app ──────> build-android-dex ────┘
+core/src/lib.rs ─────> build-core-android ────┐
+android/app/java ────> build-android-dex ──────┼──> build-android-package ──> build-android-sign ──> launch-android
+AndroidManifest ─────> build-android-resources ┘
 ```
 
 Each build declares what it needs with `# once needs`, so the edges are
-real: running a node runs its dependencies first, and each compile step
-fingerprints its compiler so a toolchain bump invalidates the cache. Both
-platforms drive the underlying tools directly, no Xcode and no Gradle:
-`swiftc` and `rustc` on Apple, `kotlinc`, `d8`, `aapt2`, `zipalign`, and
-`apksigner` on Android. Because the steps are ours, they are separate nodes:
-change `Info.plist` and only the Apple bundle reassembles, change the Android
-manifest and the dex stays cached while the APK repackages, change the Rust
+real: running a node runs its dependencies first. Both platforms drive the
+underlying tools directly, no Xcode and no Gradle: `swiftc` and `rustc` on
+Apple, `kotlinc`, `d8`, `aapt2`, `zipalign`, and `apksigner` on Android.
+Because the steps are ours, they are separate nodes: change `Info.plist` and
+only the Apple bundle reassembles, change the Android manifest and the dex
+stays cached while resources, packaging, and signing rerun, change the Rust
 and the whole chain reruns.
+
+Only the compilers pulled from mise carry a `# once fingerprint`, so their
+version lands in the cache key: `rustc`, `swiftc`, `kotlinc`. The Android SDK
+tools are referenced through the versioned `build-tools/35.0.0/` path, so
+their version is already in the script and does not need one.
 
 ## Layout
 

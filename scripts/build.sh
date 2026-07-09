@@ -7,4 +7,4 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 
 "$here/build-apple-app.sh"
-"$here/build-android-app.sh"
+"$here/build-android-sign.sh"
